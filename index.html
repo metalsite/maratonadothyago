@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Séries Dubladas</title>
+<style>
+  :root{
+    --bg:#0d0d10; --panel:#17171c; --panel2:#1f1f26; --line:#2b2b35;
+    --text:#f2f0ea; --muted:#a7a5ad; --accent:#e50914; --accent2:#ffb03a;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+  header{padding:18px 0 6px}
+  h1{font-size:clamp(1.9rem,6vw,3rem);margin:0 0 6px;letter-spacing:-.02em}
+  h1 .dot{color:var(--accent)}
+  .sub{color:var(--muted);margin:0 0 4px;max-width:62ch}
+  .total{
+    display:inline-block;margin-top:12px;padding:8px 14px;border:1px solid var(--line);
+    border-radius:999px;background:var(--panel);font-weight:600;font-size:.95rem;
+  }
+  .total b{color:var(--accent2)}
+  .search{margin:22px 0 6px}
+  .search label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:6px}
+  .search input{
+    width:100%;min-height:48px;padding:12px 16px;font-size:1rem;color:var(--text);
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;outline:none;
+  }
+  .search input:focus{border-color:var(--accent)}
+  .grid{
+    display:grid;gap:16px;margin-top:18px;
+    grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));
+  }
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;display:flex;flex-direction:column;
+  }
+  .card[hidden]{display:none}
+  .cover{
+    height:150px;display:flex;align-items:flex-end;padding:16px;position:relative;
+  }
+  .cover .initial{
+    font-size:4.2rem;font-weight:800;line-height:.9;letter-spacing:-.03em;
+    color:rgba(255,255,255,.92);text-shadow:0 2px 18px rgba(0,0,0,.45);
+  }
+  .cover .badge{
+    position:absolute;top:12px;right:12px;background:rgba(0,0,0,.55);color:#fff;
+    padding:5px 10px;border-radius:999px;font-size:.78rem;font-weight:700;
+  }
+  .c-elchapo{background:linear-gradient(135deg,#3a2a12,#8a5a17 55%,#201505)}
+  .c-lost{background:linear-gradient(135deg,#101d3d,#2450a8 55%,#0a0f22)}
+  .c-rayearth{background:linear-gradient(135deg,#3d1030,#a8246e 55%,#1c0a18)}
+  .c-yuyu{background:linear-gradient(135deg,#0d2b1d,#178a54 55%,#071a11)}
+  .c-orange{background:linear-gradient(135deg,#3d1e08,#e06a12 55%,#221004)}
+  .body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .body h2{margin:0;font-size:1.25rem;line-height:1.25}
+  .meta{color:var(--accent2);font-size:.88rem;font-weight:600;margin:0}
+  .syn{color:var(--muted);margin:0;font-size:.95rem;flex:1}
+  .note{color:var(--muted);font-size:.84rem;margin:0;border-top:1px solid var(--line);padding-top:10px}
+  .ranges{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+  .ranges button{
+    min-height:44px;padding:8px 12px;border-radius:999px;cursor:pointer;
+    background:var(--panel2);color:var(--text);border:1px solid var(--line);font-size:.88rem;font-weight:600;
+  }
+  .ranges button:hover{border-color:var(--accent2)}
+  .watch{
+    margin-top:6px;min-height:52px;border:0;border-radius:12px;cursor:pointer;
+    background:var(--accent);color:#fff;font-size:1.02rem;font-weight:700;
+    display:flex;align-items:center;justify-content:center;gap:10px;width:100%;
+  }
+  .watch:hover{filter:brightness(1.12)}
+  .watch .play{
+    width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;
+    border-left:12px solid #fff;
+  }
+  .empty{color:var(--muted);text-align:center;padding:36px 0;display:none}
+  /* Player */
+  #playerBox{display:none;margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  #playerBox.open{display:block}
+  .player-head{display:flex;align-items:center;gap:12px;padding:14px 16px;flex-wrap:wrap}
+  .player-head h2{margin:0;font-size:1.15rem;flex:1;min-width:180px}
+  .player-head p{margin:0;color:var(--muted);font-size:.88rem;width:100%}
+  #closePlayer{
+    min-height:44px;padding:8px 16px;border-radius:10px;cursor:pointer;
+    background:var(--panel2);color:var(--text);border:1px solid var(--line);font-weight:700;
+  }
+  .frame{aspect-ratio:16/9;background:#000}
+  .frame iframe{width:100%;height:100%;border:0;display:block}
+  footer{margin-top:34px;color:var(--muted);font-size:.86rem;border-top:1px solid var(--line);padding-top:16px}
+  footer p{margin:0 0 8px}
+  @media (max-width:560px){
+    .cover{height:120px}
+    .cover .initial{font-size:3.2rem}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Séries Dubladas<span class="dot">.</span></h1>
+    <p class="sub">Cinco séries completas, dubladas em português, para assistir aqui mesmo — sem sair da página. Toque em <strong>Assistir</strong> e navegue pelos episódios dentro do próprio player.</p>
+    <span class="total">5 séries &middot; <b>234 episódios</b> no total</span>
+  </header>
+
+  <section id="playerBox" aria-live="polite">
+    <div class="player-head">
+      <h2 id="playerTitle">Player</h2>
+      <button id="closePlayer" type="button">Fechar player</button>
+      <p id="playerHint">Use o botão de lista no canto do player para trocar de episódio. Ao terminar um episódio, o próximo começa sozinho.</p>
+    </div>
+    <div class="frame">
+      <iframe id="playerFrame" title="Player de vídeo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+  </section>
+
+  <div class="search">
+    <label for="q">Buscar série</label>
+    <input id="q" type="search" placeholder="Ex.: Yu Yu, El Chapo, Rayearth…" autocomplete="off">
+  </div>
+
+  <section class="grid" id="grid">
+
+    <article class="card" data-search="el chapo crime drama narcotrafico joaquin guzman serie">
+      <div class="cover c-elchapo"><span class="initial">EC</span><span class="badge">Dublado PT-BR</span></div>
+      <div class="body">
+        <h2>El Chapo</h2>
+        <p class="meta">Crime / Drama &middot; 3 temporadas &middot; 34 episódios</p>
+        <p class="syn">A trajetória de Joaquín “El Chapo” Guzmán, de traficante de baixo escalão nos anos 1980 a chefe do Cartel de Sinaloa — e suas fugas espetaculares da prisão.</p>
+        <p class="note">A playlist tem 13 vídeos: começa com o compilado das 3 temporadas e depois traz os capítulos e temporadas agrupadas.</p>
+        <button class="watch" type="button" data-title="El Chapo — 3 temporadas dubladas" data-list="PLoFVsWZmO9GjxmSZqQ87irNXK7RzXGT9l"><span class="play"></span>Assistir agora</button>
+      </div>
+    </article>
+
+    <article class="card" data-search="cavaleiros do zodiaco lost canvas saint seiya hades anime">
+      <div class="cover c-lost"><span class="initial">LC</span><span class="badge">Dublado PT-BR</span></div>
+      <div class="body">
+        <h2>Os Cavaleiros do Zodíaco: The Lost Canvas</h2>
+        <p class="meta">Anime / Ação e fantasia &middot; 26 episódios</p>
+        <p class="syn">A Guerra Santa do século XVIII entre Atena e Hades: Tenma de Pégaso precisa enfrentar Alone, seu melhor amigo, escolhido como receptáculo do deus dos mortos.</p>
+        <p class="note">Episódios oficiais do canal TMS Anime Latino. Alguns (como o 2 e o 17) são liberados só para o Brasil — assistindo daí, a série toca completa, do 1 ao 26.</p>
+        <button class="watch" type="button" data-title="The Lost Canvas — 26 episódios dublados" data-list="PLhLIuhReJ4cfat2ZbXw9Sassg63SXWfnf"><span class="play"></span>Assistir agora</button>
+      </div>
+    </article>
+
+    <article class="card" data-search="guerreiras magicas de rayearth magic knight anime aventura">
+      <div class="cover c-rayearth"><span class="initial">GR</span><span class="badge">Dublado PT-BR</span></div>
+      <div class="body">
+        <h2>Guerreiras Mágicas de Rayearth</h2>
+        <p class="meta">Anime / Aventura e fantasia &middot; 49 episódios</p>
+        <p class="syn">Três estudantes de Tóquio são transportadas para o mundo de Cefiro e se tornam as Guerreiras Mágicas, encarregadas de salvar a princesa Emeraude.</p>
+        <p class="note">Série clássica completa, episódios oficiais do canal TMS Anime Latino.</p>
+        <button class="watch" type="button" data-title="Guerreiras Mágicas de Rayearth — 49 episódios dublados" data-list="PLhLIuhReJ4cchO6rueVfJccbiwcj4RlI_"><span class="play"></span>Assistir agora</button>
+      </div>
+    </article>
+
+    <article class="card" data-search="yu yu hakusho yusuke anime acao torneio">
+      <div class="cover c-yuyu"><span class="initial">YY</span><span class="badge">Dublado PT-BR</span></div>
+      <div class="body">
+        <h2>Yu Yu Hakusho</h2>
+        <p class="meta">Anime / Ação &middot; 112 episódios + filme</p>
+        <p class="syn">Yusuke Urameshi morre salvando uma criança, volta à vida como Detetive Espiritual e encara demônios, o Torneio das Trevas e muito mais.</p>
+        <p class="note">Os episódios estão em 4 vídeos-compilação (mais o filme no fim). Toque numa faixa para começar direto nela:</p>
+        <div class="ranges">
+          <button type="button" data-title="Yu Yu Hakusho — Episódios 1 a 32" data-list="PL-t1336xq7ymUf5WN9pSSkPMRFmSLsKoO" data-index="1">Episódios 1–32</button>
+          <button type="button" data-title="Yu Yu Hakusho — Episódios 33 a 64" data-list="PL-t1336xq7ymUf5WN9pSSkPMRFmSLsKoO" data-index="2">Episódios 33–64</button>
+          <button type="button" data-title="Yu Yu Hakusho — Episódios 65 a 96" data-list="PL-t1336xq7ymUf5WN9pSSkPMRFmSLsKoO" data-index="3">Episódios 65–96</button>
+          <button type="button" data-title="Yu Yu Hakusho — Episódios 97 a 112" data-list="PL-t1336xq7ymUf5WN9pSSkPMRFmSLsKoO" data-index="4">Episódios 97–112</button>
+          <button type="button" data-title="Yu Yu Hakusho — Filme: Invasores do Inferno" data-list="PL-t1336xq7ymUf5WN9pSSkPMRFmSLsKoO" data-index="5">Filme</button>
+        </div>
+        <button class="watch" type="button" data-title="Yu Yu Hakusho — 112 episódios + filme" data-list="PL-t1336xq7ymUf5WN9pSSkPMRFmSLsKoO"><span class="play"></span>Assistir do episódio 1</button>
+      </div>
+    </article>
+
+    <article class="card" data-search="orange mirai anime romance drama escola">
+      <div class="cover c-orange"><span class="initial">OR</span><span class="badge">Dublado PT-BR</span></div>
+      <div class="body">
+        <h2>Orange</h2>
+        <p class="meta">Anime / Romance e drama &middot; 13 episódios</p>
+        <p class="syn">Naho recebe uma carta dela mesma, dez anos no futuro, pedindo que corrija os arrependimentos do ensino médio — sobretudo o que envolve o novo aluno, Kakeru.</p>
+        <p class="note">Temporada única e completa, do episódio 1 ao 13.</p>
+        <button class="watch" type="button" data-title="Orange — 13 episódios dublados" data-list="PL-t1336xq7ymCHb9BR6SeYjGSFiJTp59z"><span class="play"></span>Assistir agora</button>
+      </div>
+    </article>
+
+  </section>
+
+  <p class="empty" id="empty">Nenhuma série encontrada com esse nome.</p>
+
+  <footer>
+    <p>Conferido em 22/12/2026: as 5 playlists estavam no ar e incorporando no player. A Sakura Card Captor, que estava na lista original, saiu do ar no canal oficial NAISU TV (os 70 episódios aparecem como indisponíveis) e foi substituída por Guerreiras Mágicas de Rayearth.</p>
+    <p>Os vídeos são reproduzidos pelo player incorporado do YouTube e pertencem aos respectivos canais. Se um episódio sair do ar, o player avisa na hora.</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  var box=document.getElementById('playerBox');
+  var frame=document.getElementById('playerFrame');
+  var title=document.getElementById('playerTitle');
+
+  function openPlayer(list, index, label){
+    var src='https://www.youtube-nocookie.com/embed/videoseries?list='+encodeURIComponent(list)+'&rel=0&autoplay=1';
+    if(index){ src+='&index='+encodeURIComponent(index); }
+    frame.src=src;
+    title.textContent=label||'Player';
+    box.classList.add('open');
+    box.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  document.querySelectorAll('[data-list]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      openPlayer(btn.getAttribute('data-list'), btn.getAttribute('data-index'), btn.getAttribute('data-title'));
+    });
+  });
+
+  document.getElementById('closePlayer').addEventListener('click',function(){
+    frame.src='about:blank';
+    box.classList.remove('open');
+  });
+
+  var q=document.getElementById('q');
+  var cards=Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var empty=document.getElementById('empty');
+  function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+  q.addEventListener('input',function(){
+    var term=norm(q.value.trim());
+    var visible=0;
+    cards.forEach(function(card){
+      var hay=norm(card.getAttribute('data-search')+' '+card.textContent);
+      var show=!term||hay.indexOf(term)>-1;
+      card.hidden=!show;
+      if(show)visible++;
+    });
+    empty.style.display=visible?'none':'block';
+  });
+})();
+</script>
+</body>
+</html>
