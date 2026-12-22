@@ -1,5 +1,5 @@
 # Maratona do Thyago
 
-Site simples com 5 séries completas dubladas em português, episódios incorporados para assistir na página.
+42 séries completas/temporadas completas dubladas em português, 2.428 episódios, com capas, menu de gêneros e guia de temporadas e episódios.
 
 Site: https://metalsite.github.io/maratonadothyago/
