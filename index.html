@@ -214,6 +214,36 @@ footer{border-top:1px solid var(--line);margin-top:44px}
   html{scroll-behavior:auto}
   .poster img{transition:none}
 }
+
+/* ===== Filmes que parecem mentira ===== */
+.mentira{max-width:1280px;margin:0 auto;padding:10px 20px 30px}
+.mentira-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.mentira-head h2{font-size:1.6rem;letter-spacing:.5px}
+.mentira-head span{color:var(--accent2);font-weight:700}
+.mentira-intro{color:var(--muted);line-height:1.55;margin:8px 0 16px;max-width:860px}
+.mentira-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.mentira-tools input,.mentira-tools select{background:var(--panel);color:#fff;border:1px solid #33334a;border-radius:999px;padding:10px 16px;font-size:.95rem}
+.mentira-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.mentira-card{background:var(--panel);border:1px solid #26263a;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.mentira-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
+.mentira-body{padding:14px;display:flex;flex-direction:column;gap:7px;flex:1}
+.mentira-body h3{font-size:1.05rem;line-height:1.3}
+.mentira-meta{color:var(--muted);font-size:.85rem;line-height:1.45}
+.mentira-cat{color:var(--accent2);font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.mentira-absurdo{font-size:.85rem}
+.mentira-absurdo b{color:#e50914;letter-spacing:2px}
+.mentira-syn{color:#d6d6e2;font-size:.9rem;line-height:1.5}
+.mentira-syn.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mentira-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.mentira-actions button,.mentira-actions a{border:1px solid #3a3a55;background:var(--panel2);color:#fff;border-radius:999px;padding:8px 14px;font-size:.85rem;font-weight:600;cursor:pointer;text-decoration:none}
+.mentira-actions .play{background:#e50914;border-color:#e50914}
+.mentira-badge{font-size:.75rem;font-weight:700;color:#7ee787}
+.mentira-badge.off{color:var(--muted)}
+.mentira-player{margin:0 0 18px;border-radius:16px;overflow:hidden;background:#000}
+.mentira-player iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
+.mentira-player-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:var(--panel)}
+.mentira-player-bar button{background:none;border:1px solid #3a3a55;color:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+@media(max-width:640px){.mentira-grid{grid-template-columns:1fr 1fr;gap:12px}.mentira-body{padding:10px}}
 </style>
 </head>
 <body>
@@ -250,6 +280,21 @@ footer{border-top:1px solid var(--line);margin-top:44px}
 
 <main id="main"></main>
 
+
+<section class="mentira" id="filmes-que-parecem-mentira" aria-labelledby="mentiraTitle">
+  <div class="mentira-head"><h2 id="mentiraTitle">🎬 FILMES QUE PARECEM MENTIRA</h2><span>5 filmes · coleção permanente</span></div>
+  <p class="mentira-intro">Premissas absurdas, bizarras e aparentemente inacreditáveis — mas os filmes existem. Dados conferidos (título, ano, diretor, IMDb) e trailers oficiais das distribuidoras. Quando há filme completo dublado em canal oficial, ele toca aqui; quando não há, fica o trailer oficial e a ficha, sem fingir completo.</p>
+  <div class="mentira-tools">
+    <input id="mentiraQ" type="search" placeholder="Buscar nesta coleção…" aria-label="Buscar nesta coleção">
+    <select id="mentiraGenre" aria-label="Filtrar por gênero"><option value="">Todos os gêneros</option></select>
+    <select id="mentiraSort" aria-label="Ordenar"><option value="absurdo">Mais absurdos primeiro</option><option value="ano-desc">Ano: mais novo</option><option value="ano-asc">Ano: mais antigo</option><option value="titulo">Título A–Z</option></select>
+  </div>
+  <div class="mentira-player" id="mentiraPlayer" hidden>
+    <div class="mentira-player-bar"><strong id="mentiraPlayerTitle"></strong><button type="button" id="mentiraClose">Fechar ✕</button></div>
+    <iframe id="mentiraFrame" title="Player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </div>
+  <div class="mentira-grid" id="mentiraGrid"></div>
+</section>
 <section class="films-area" id="filmsArea" hidden aria-labelledby="filmsTitle">
   <div class="genre-head films-head"><h2 id="filmsTitle">Filmes</h2><span id="filmsCount"></span></div>
   <p class="films-intro" id="filmsIntro">Escolha um gênero, refine pelo subgênero ou busque pelo nome do filme ou do diretor. Gêneros, subgêneros e diretores foram cruzados com a base oficial do IMDb (39,5% dos filmes casados com confiança; os demais mantêm a classificação do catálogo, sem diretor inventado). Os filmes carregam em lotes para não pesar no celular.</p>
@@ -346,6 +391,7 @@ var FILM_DATA = {"genres":["Ação e Aventura","Suspense e Thriller","Terror","C
   genres.forEach(function(g){ menuHtml+='<a href="#genero-'+g[0]+'">'+esc(g[1])+'</a>'; });
   menuHtml+='<a href="#filmes" class="menu-films">Filmes</a>';
   menuHtml+='<a href="#diretores" class="menu-films">Diretores</a>';
+  menuHtml+='<a href="#filmes-que-parecem-mentira" class="menu-films">Parecem Mentira</a>';
   menu.innerHTML=menuHtml;
   menu.addEventListener('click',function(e){
     var a=e.target.closest('a'); if(!a) return;
@@ -459,13 +505,13 @@ var FILM_DATA = {"genres":["Ação e Aventura","Suspense e Thriller","Terror","C
     viewMode='series';
     document.getElementById('inicio').hidden=false;
     main.hidden=false;
-    filmsArea.hidden=true;
+    filmsArea.hidden=true; var _m=document.getElementById('filmes-que-parecem-mentira'); if(_m)_m.hidden=false;
   }
   function showFilms(showDirectors){
     viewMode='films';
     document.getElementById('inicio').hidden=true;
     main.hidden=true;
-    filmsArea.hidden=false;
+    filmsArea.hidden=false; var _m2=document.getElementById('filmes-que-parecem-mentira'); if(_m2)_m2.hidden=true;
     empty.style.display='none';
     document.getElementById('directorsPanel').hidden=!showDirectors;
     if(showDirectors) renderDirectorTags();
@@ -858,6 +904,59 @@ var FILM_DATA = {"genres":["Ação e Aventura","Suspense e Thriller","Terror","C
     menu.querySelectorAll('a').forEach(function(x){ x.classList.toggle('active',x.getAttribute('href')===h); });
     showFilms(h==='#diretores');
   }
+})();
+</script>
+
+<script>
+(function(){
+  var MENTIRA=[
+   {t:"Rubber – O Pneu Assassino",orig:"Rubber",ano:2010,dir:"Quentin Dupieux",pais:"França",dur:"82 min",cat:"Terror / Comédia surreal",generos:["Terror","Comédia","Surreal"],absurdo:5,trailer:"hVKgY1ilx0Y",full:null,imdb:"tt1612774",syn:"No deserto da Califórnia, um pneu abandonado ganha vida, descobre poderes psíquicos capazes de explodir cabeças e passa a matar enquanto fica obcecado por uma mulher, sob o olhar de espectadores incrédulos."},
+   {t:"Crabs!",orig:"Crabs!",ano:2021,dir:"Pierce Berolzheimer",pais:"Estados Unidos",dur:"80 min",cat:"Terror / Comédia / Criaturas",generos:["Terror","Comédia","Criaturas"],absurdo:4,trailer:"SixB5ATfqUc",full:null,imdb:"tt4520920",syn:"Após um acidente nuclear, caranguejos-ferradura mutantes invadem uma cidade costeira da Califórnia na noite do baile de formatura, e um grupo de jovens desajustados tenta salvar a cidade."},
+   {t:"VelociPastor",orig:"The VelociPastor",ano:2018,dir:"Brendan Steere",pais:"Estados Unidos",dur:"75 min",cat:"Terror / Comédia / Ação",generos:["Terror","Comédia","Ação"],absurdo:5,trailer:"JppwKpfOgyo",full:"iAD2fo5ki4Y",imdb:"tt1843303",syn:"Após perder os pais, um padre viaja à China e herda a capacidade de se transformar em dinossauro; convencido por uma acompanhante, usa o poder para combater criminosos e ninjas traficantes."},
+   {t:"Garras Vorazes",orig:"Slotherhouse",ano:2023,dir:"Matthew Goodhue",pais:"Estados Unidos / Sérvia",dur:"93 min",cat:"Terror / Comédia / Animais assassinos",generos:["Terror","Comédia","Animais assassinos"],absurdo:4,trailer:"uuz0RgViws4",full:null,imdb:"tt15422224",syn:"Uma universitária adota uma preguiça como mascote para vencer a eleição de presidente da irmandade; quando mortes começam a acontecer na casa, a preguiça Alpha vira a principal suspeita."},
+   {t:"Catnado",orig:"Catnado",ano:2022,dir:"Antologia de 9 diretores (Donald Farmer e outros)",pais:"Estados Unidos",dur:"87 min",cat:"Terror / Comédia / Trash",generos:["Terror","Comédia","Trash"],absurdo:5,trailer:"-p6y__d8ImE",full:null,imdb:"tt16305734",syn:"Antologia trash em que tornados despejam enxames de gatos assassinos sobre várias regiões, com histórias curtas de sobrevivência ligadas pelo fenômeno — a fórmula de Sharknado trocando tubarões por gatos."}
+  ];
+  var grid=document.getElementById('mentiraGrid'), q=document.getElementById('mentiraQ'),
+      genre=document.getElementById('mentiraGenre'), sort=document.getElementById('mentiraSort'),
+      player=document.getElementById('mentiraPlayer'), frame=document.getElementById('mentiraFrame'),
+      pTitle=document.getElementById('mentiraPlayerTitle');
+  var gs={}; MENTIRA.forEach(function(f){f.generos.forEach(function(g){gs[g]=1;});});
+  Object.keys(gs).sort().forEach(function(g){var o=document.createElement('option');o.value=g;o.textContent=g;genre.appendChild(o);});
+  function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  function play(id,title){frame.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0';pTitle.textContent=title;player.hidden=false;player.scrollIntoView({behavior:'smooth',block:'center'});}
+  document.getElementById('mentiraClose').addEventListener('click',function(){frame.src='';player.hidden=true;});
+  function render(){
+    var term=(q.value||'').toLowerCase(), g=genre.value;
+    var list=MENTIRA.filter(function(f){
+      return (!g||f.generos.indexOf(g)>-1)&&(!term||(f.t+' '+f.orig+' '+f.dir).toLowerCase().indexOf(term)>-1);
+    });
+    if(sort.value==='ano-desc')list.sort(function(a,b){return b.ano-a.ano;});
+    else if(sort.value==='ano-asc')list.sort(function(a,b){return a.ano-b.ano;});
+    else if(sort.value==='titulo')list.sort(function(a,b){return a.t.localeCompare(b.t);});
+    else list.sort(function(a,b){return b.absurdo-a.absurdo||b.ano-a.ano;});
+    grid.innerHTML=list.map(function(f){
+      var i=MENTIRA.indexOf(f), stars='●'.repeat(f.absurdo)+'○'.repeat(5-f.absurdo);
+      return '<article class="mentira-card"><img loading="lazy" src="https://i.ytimg.com/vi/'+f.trailer+'/hqdefault.jpg" alt="Imagem promocional de '+esc(f.t)+'">'
+      +'<div class="mentira-body"><span class="mentira-cat">'+esc(f.cat)+'</span><h3>'+esc(f.t)+' ('+f.ano+')</h3>'
+      +'<p class="mentira-meta">Título original: '+esc(f.orig)+'<br>Diretor: '+esc(f.dir)+'<br>'+esc(f.pais)+' · '+f.dur+'</p>'
+      +'<p class="mentira-absurdo">Nível de absurdo <b>'+stars+'</b> '+f.absurdo+'/5</p>'
+      +(f.full?'<span class="mentira-badge">▶ Filme completo dublado no site</span>':'<span class="mentira-badge off">Trailer oficial · completo dublado indisponível em canal oficial</span>')
+      +'<p class="mentira-syn clamp" id="msyn'+i+'">'+esc(f.syn)+'</p>'
+      +'<div class="mentira-actions">'
+      +(f.full?'<button class="play" data-play="'+f.full+'" data-title="'+esc(f.t)+' — filme completo dublado">▶ Assistir dublado</button>':'')
+      +'<button data-play="'+f.trailer+'" data-title="'+esc(f.t)+' — trailer oficial">Trailer oficial</button>'
+      +'<button data-expand="'+i+'">Sinopse</button>'
+      +'<a href="https://www.imdb.com/title/'+f.imdb+'/" target="_blank" rel="noopener">IMDb</a>'
+      +'</div></div></article>';
+    }).join('')||'<p class="mentira-meta">Nenhum filme nesta coleção com esse filtro.</p>';
+  }
+  grid.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b)return;
+    if(b.dataset.play)play(b.dataset.play,b.dataset.title);
+    if(b.dataset.expand!==undefined&&b.dataset.expand!==''){var el=document.getElementById('msyn'+b.dataset.expand);if(el)el.classList.toggle('clamp');}
+  });
+  [q,genre,sort].forEach(function(el){el.addEventListener('input',render);el.addEventListener('change',render);});
+  render();
 })();
 </script>
 </body>
